@@ -1,0 +1,31 @@
+/* Kâbe teması: siyah örtü, altın işlemeli kuşak */
+:root{--kusak:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='12'%3E%3Crect width='28' height='12' fill='%23d4a937'/%3E%3Cpath d='M0 1.5H28M0 10.5H28' stroke='%230d0b08'/%3E%3Cpath d='M14 2.5 20 6 14 9.5 8 6ZM0 2.5 4 6 0 9.5M28 2.5 24 6 28 9.5' fill='%230d0b08'/%3E%3Ccircle cx='14' cy='6' r='1.3' fill='%23d4a937'/%3E%3C/svg%3E")}
+#panel,#secim{border:1px solid #6b5520;border-bottom:0}
+#imza{background:var(--kusak) 50% 0/28px 12px repeat-x,#0d0b08;color:var(--acc);padding:17px 10px 3px}
+#imza::before{top:3px;width:44px;height:6px;margin-left:-22px;border-radius:3px;background:#fff;border:1px solid #0d0b08}
+#secim{background:var(--kusak) 50% 0/28px 12px repeat-x,var(--bg);padding-top:26px}
+button{border:1px solid #6b5520}
+button.ana{border-color:var(--acc)}
+input{border-color:#6b5520}
+input::placeholder{color:#a89c7c}
+nav{grid-template-columns:repeat(5,1fr);border-top-color:#3d321a}
+nav button{border:0;font-size:13px}
+#acilis{background:var(--kusak) 50% 22%/56px 24px repeat-x,var(--kusak) 50% 78%/56px 24px repeat-x,#0d0b08}
+#acilis img{border:1px solid #6b5520}
+#zemin{fill:#0d0b08;stroke:var(--acc)}
+#kadran.tamam #zemin{fill:#6b5212}
+#cizgiler path{stroke:#c4b896}
+.leaflet-bar a,.leaflet-bar a:hover,.leaflet-bar a.leaflet-disabled{background:#15120d;color:#e6c566;border-color:#6b5520}
+.leaflet-control-layers-toggle{background-color:#d4a937;border-radius:4px}
+/* Cami bul */
+#camiDurum{margin:0 0 8px;font-weight:600}
+#camiListe{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+#camiListe li{display:flex;gap:6px}
+#camiListe button{flex:1;min-width:0;text-align:left;font-weight:600}
+#camiListe small{display:block;font-size:14px;font-weight:400;color:var(--soluk)}
+a.git{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:10px;background:var(--acc);color:#1a1a1a;font-weight:600;font-size:15px;text-decoration:none}
+a.git:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#sCami .btns{margin-top:10px}
+#sCami .btns>*{flex:1 1 auto}
+.cami{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0d0b08;border:2px solid #d4a937;box-shadow:0 1px 5px rgba(0,0,0,.6)}
+.cami svg{width:18px;height:18px;fill:#e6c566}
