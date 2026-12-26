@@ -29,7 +29,7 @@ jobs:
       - name: İkinci kaynağı al
         run: |
           pip install -q --break-system-packages overturemaps
-          overturemaps download --bbox=25.5,35.7,44.9,42.2 -f geojsonseq --type=place | grep -iE '"mosque"' > $RUNNER_TEMP/o.jsonl
+          overturemaps download --bbox=25.5,35.7,44.9,42.2 -f geojsonseq --type=place 2>/dev/null | grep '"muslim_place_of_worship"' > $RUNNER_TEMP/o.jsonl
           wc -l $RUNNER_TEMP/o.jsonl; head -n 2 $RUNNER_TEMP/o.jsonl
       - name: Listeyi yaz
         run: |
