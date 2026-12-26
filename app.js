@@ -139,7 +139,8 @@ $('kapat').onclick=()=>panelAyarla(!$('panel').classList.contains('kucuk'));
 let cekY=null;
 $('panel').addEventListener('touchstart',e=>{ cekY=$('icerik').contains(e.target)&&$('icerik').scrollTop>0?null:e.touches[0].clientY; },{passive:true});
 $('panel').addEventListener('touchend',e=>{ if(cekY===null) return; const f=e.changedTouches[0].clientY-cekY; cekY=null; if(f>40) panelAyarla(true); else if(f<-40&&!$('icerik').contains(e.target)) panelAyarla(false); });
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('nav button').forEach(x=>{ x.setAttribute('aria-selected',String(x===b)); $(x.dataset.s).hidden=x!==b; }); $('hizli').hidden=b.dataset.s!=='sHarita'; panelAyarla(b.dataset.s==='sHarita'); $('icerik').scrollTop=0; if(b.dataset.s==='sPusula') pusulaBaslat(); });
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('nav button').forEach(x=>{ x.setAttribute('aria-selected',String(x===b)); $(x.dataset.s).hidden=x!==b; }); $('hizli').hidden=b.dataset.s!=='sHarita'; panelAyarla(b.dataset.s==='sHarita'); $('icerik').scrollTop=0; if(b.dataset.s==='sPusula') pusulaBaslat(); if(b.dataset.s==='sCami') camiAc(); });
+const camiAc=camiKur({$,map,konum:()=>ben,sec:c=>{ gpsDurdur(); document.querySelector('[data-s=sHarita]').click(); odakla=true; konumAyarla(c.lat,c.lon,c.ad); }});
 
 $('acilis').onclick=()=>$('acilis').remove(); setTimeout(()=>$('acilis')?.remove(),2500);
 panelAyarla(true);
