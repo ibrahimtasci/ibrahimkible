@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i), saat=t=>new Date(t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
 const YON=['kuzey','kuzeydoğu','doğu','güneydoğu','güney','güneybatı','batı','kuzeybatı'];
 const depo={al(){try{const k=JSON.parse(localStorage.getItem('kible-konum'));return k&&isFinite(k[0])&&isFinite(k[1])?k:null}catch{return null}},koy(k){try{localStorage.setItem('kible-konum',JSON.stringify(k))}catch{}}};
-let ben=null,kible=null,sapma=0,izId=null,odakla=true,map=null,isaret,golge,cizgi,secimde=false,taslak=null,gpsVar=false;
+let ben=null,kible=null,sapma=0,izId=null,odakla=true,map=null,kontrol,isaret,golge,cizgi,secimde=false,taslak=null,gpsVar=false;
 const durum=t=>$('durum').textContent=t;
 
 /* Harita */
@@ -12,7 +12,7 @@ if(window.L){
   L.control.zoom({position:'topright',zoomInTitle:'Yakınlaştır',zoomOutTitle:'Uzaklaştır'}).addTo(map);
   const E='https://server.arcgisonline.com/ArcGIS/rest/services/',z={maxZoom:22,maxNativeZoom:19},k=(y,a)=>L.tileLayer(E+y+'/MapServer/tile/{z}/{y}/{x}',{...z,attribution:a});
   const R=L.Browser.retina?1:0,uydu=()=>L.layerGroup([[17,0],[18,18-R],[19,19-R]].map(([n,m])=>L.tileLayer(E+'World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false',{minZoom:m,maxZoom:22+R,maxNativeZoom:n,detectRetina:true,attribution:'Uydu: Esri, Maxar, Earthstar Geographics'}))); // yakın görüntü yoksa alttaki seviye görünür
-  L.control.layers({'Uydu':L.layerGroup([uydu(),k('Reference/World_Boundaries_and_Places')]).addTo(map),'Uydu (yazısız)':uydu(),'Sokak haritası':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{...z,attribution:'© OpenStreetMap'})},null,{position:'topright'}).addTo(map);
+  kontrol=L.control.layers({'Uydu':L.layerGroup([uydu(),k('Reference/World_Boundaries_and_Places')]).addTo(map),'Uydu (yazısız)':uydu(),'Sokak haritası':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{...z,attribution:'© OpenStreetMap'})},null,{position:'topright'}).addTo(map);
   L.marker(KABE,{icon:L.divIcon({className:'',html:'<div class="kabe"></div>',iconSize:[22,22]})}).addTo(map).bindTooltip('Kâbe');
   map.on('click',e=>secimde?map.panTo(e.latlng):elle(e.latlng)); map.on('move',onizle); map.on('dragstart',()=>panelAyarla(true));
 }else $('map').textContent='';
@@ -140,7 +140,7 @@ let cekY=null;
 $('panel').addEventListener('touchstart',e=>{ cekY=$('icerik').contains(e.target)&&$('icerik').scrollTop>0?null:e.touches[0].clientY; },{passive:true});
 $('panel').addEventListener('touchend',e=>{ if(cekY===null) return; const f=e.changedTouches[0].clientY-cekY; cekY=null; if(f>40) panelAyarla(true); else if(f<-40&&!$('icerik').contains(e.target)) panelAyarla(false); });
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('nav button').forEach(x=>{ x.setAttribute('aria-selected',String(x===b)); $(x.dataset.s).hidden=x!==b; }); $('hizli').hidden=b.dataset.s!=='sHarita'; panelAyarla(b.dataset.s==='sHarita'); $('icerik').scrollTop=0; if(b.dataset.s==='sPusula') pusulaBaslat(); if(b.dataset.s==='sCami') camiAc(); });
-const camiAc=camiKur({$,map,konum:()=>ben,sec:c=>{ gpsDurdur(); document.querySelector('[data-s=sHarita]').click(); odakla=true; konumAyarla(c.lat,c.lon,c.ad); }});
+const camiAc=camiKur({$,map,kontrol,konum:()=>ben,sec:c=>{ if(secimde) return map.panTo([c.lat,c.lon]); gpsDurdur(); document.querySelector('[data-s=sHarita]').click(); odakla=true; konumAyarla(c.lat,c.lon,c.ad); }});
 
 $('acilis').onclick=()=>$('acilis').remove(); setTimeout(()=>$('acilis')?.remove(),2500);
 panelAyarla(true);
