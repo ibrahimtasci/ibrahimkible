@@ -7,14 +7,14 @@ const durum=t=>$('durum').textContent=t;
 
 /* Harita */
 if(window.L){
-  map=L.map('map',{zoomControl:false,worldCopyJump:true}).setView([39,35],5);
+  map=L.map('map',{maxZoom:22,zoomControl:false,worldCopyJump:true}).setView([39,35],5);
   map.attributionControl.setPosition('topleft').setPrefix(false);
   L.control.zoom({position:'topright',zoomInTitle:'Yakınlaştır',zoomOutTitle:'Uzaklaştır'}).addTo(map);
   const E='https://server.arcgisonline.com/ArcGIS/rest/services/',z={maxZoom:22,maxNativeZoom:19},k=(y,a)=>L.tileLayer(E+y+'/MapServer/tile/{z}/{y}/{x}',{...z,attribution:a});
-  const uydu=()=>k('World_Imagery','Uydu: Esri, Maxar, Earthstar Geographics');
-  L.control.layers({'Uydu + etiketler':L.layerGroup([uydu(),k('Reference/World_Transportation'),k('Reference/World_Boundaries_and_Places')]).addTo(map),'Sadece uydu':uydu(),'Sokak haritası':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{...z,attribution:'© OpenStreetMap'})},null,{position:'topright'}).addTo(map);
+  const R=L.Browser.retina?1:0,uydu=()=>L.layerGroup([[17,0],[18,18-R],[19,19-R]].map(([n,m])=>L.tileLayer(E+'World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false',{minZoom:m,maxZoom:22+R,maxNativeZoom:n,detectRetina:true,attribution:'Uydu: Esri, Maxar, Earthstar Geographics'}))); // yakın görüntü yoksa alttaki seviye görünür
+  L.control.layers({'Uydu':L.layerGroup([uydu(),k('Reference/World_Boundaries_and_Places')]).addTo(map),'Uydu (yazısız)':uydu(),'Sokak haritası':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{...z,attribution:'© OpenStreetMap'})},null,{position:'topright'}).addTo(map);
   L.marker(KABE,{icon:L.divIcon({className:'',html:'<div class="kabe"></div>',iconSize:[22,22]})}).addTo(map).bindTooltip('Kâbe');
-  map.on('click',e=>secimde?map.panTo(e.latlng):elle(e.latlng)); map.on('move',onizle);
+  map.on('click',e=>secimde?map.panTo(e.latlng):elle(e.latlng)); map.on('move',onizle); map.on('dragstart',()=>panelAyarla(true));
 }else $('map').textContent='';
 function elle(ll){ gpsDurdur(); odakla=false; ll=ll.wrap(); konumAyarla(ll.lat,ll.lng,'Haritadan seçilen konum'); }
 // Panelin örttüğü alanı hesaba katarak ortala
@@ -133,11 +133,16 @@ setInterval(vakitCiz,30000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ vakitCiz(); if(yonVar) uyanik(); } });
 
 /* Panel ve sekmeler */
-function panelAyarla(k){ $('panel').classList.toggle('kucuk',k); $('kapat').textContent=k?'Aç':'Gizle'; $('kapat').setAttribute('aria-expanded',String(!k)); }
+function panelAyarla(k){ $('panel').classList.toggle('kucuk',k); $('kapat').textContent=!k?'Gizle':$('sHarita').hidden?'Aç':'Ara'; $('kapat').setAttribute('aria-expanded',String(!k)); }
 $('kapat').onclick=()=>panelAyarla(!$('panel').classList.contains('kucuk'));
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('nav button').forEach(x=>{ x.setAttribute('aria-selected',String(x===b)); $(x.dataset.s).hidden=x!==b; }); $('hizli').hidden=b.dataset.s!=='sHarita'; panelAyarla(false); $('icerik').scrollTop=0; if(b.dataset.s==='sPusula') pusulaBaslat(); });
+// Parmakla aşağı çekince kapanır, yukarı çekince açılır
+let cekY=null;
+$('panel').addEventListener('touchstart',e=>{ cekY=$('icerik').contains(e.target)&&$('icerik').scrollTop>0?null:e.touches[0].clientY; },{passive:true});
+$('panel').addEventListener('touchend',e=>{ if(cekY===null) return; const f=e.changedTouches[0].clientY-cekY; cekY=null; if(f>40) panelAyarla(true); else if(f<-40&&!$('icerik').contains(e.target)) panelAyarla(false); });
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('nav button').forEach(x=>{ x.setAttribute('aria-selected',String(x===b)); $(x.dataset.s).hidden=x!==b; }); $('hizli').hidden=b.dataset.s!=='sHarita'; panelAyarla(b.dataset.s==='sHarita'); $('icerik').scrollTop=0; if(b.dataset.s==='sPusula') pusulaBaslat(); });
 
 $('acilis').onclick=()=>$('acilis').remove(); setTimeout(()=>$('acilis')?.remove(),2500);
+panelAyarla(true);
 const eski=depo.al(); if(eski) konumAyarla(eski[0],eski[1],'Son konum');
 konumBul();
 if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
