@@ -24,6 +24,7 @@ nav button{border:0;font-size:13px}
 #camiListe button{flex:1;min-width:0;text-align:left;font-weight:600}
 #camiListe small{display:block;font-size:14px;font-weight:400;color:var(--soluk)}
 a.git{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:10px;background:var(--acc);color:#1a1a1a;font-weight:600;font-size:15px;text-decoration:none}
+a.ikinci{background:var(--yuz);color:var(--ink);border:1px solid #6b5520;text-align:center}
 a.git:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #sCami .btns{margin-top:10px}
 #sCami .btns>*{flex:1 1 auto}
