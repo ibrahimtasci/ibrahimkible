@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kıble Bulucu · İbrahim Taşcı</title>
+<meta name="author" content="İbrahim Taşcı">
+<meta name="description" content="İbrahim Taşcı tarafından yapılmıştır. Haritada kıble çizgisi, gerçek kuzeye göre düzeltilmiş pusula, namaz vakitleri ve güneşle kıble bulma.">
+<meta name="theme-color" content="#0f2a23">
+<meta name="apple-mobile-web-app-title" content="Kıble">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#0f2a23;--koyu:#0a1e19;--yuz:#1c4639;--ink:#f4f1e8;--soluk:#b9c9c0;--acc:#e8c15a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--koyu);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#map{position:fixed;inset:0;background:var(--koyu)}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:8px 14px;font-weight:600;font-size:15px;background:var(--yuz);cursor:pointer}
+button.ana{background:var(--acc);color:#1a1a1a}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+#panel{position:fixed;left:0;right:0;bottom:0;z-index:1000;max-width:540px;margin:0 auto;max-height:82vh;max-height:82dvh;display:flex;flex-direction:column;background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -4px 24px rgba(0,0,0,.45);padding-bottom:env(safe-area-inset-bottom)}
+#ust{display:flex;align-items:center;gap:12px;padding:12px 16px 10px}
+#ust div{flex:1;min-width:0}
+#ust h1{margin:0;font-size:22px;line-height:1.15;color:var(--acc);font-variant-numeric:tabular-nums}
+#durum{font-size:14px;color:var(--soluk)}
+#icerik{overflow-y:auto;padding:4px 16px 14px;flex:1;min-height:0}
+#panel.kucuk #icerik{display:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{flex:1 1 auto}
+form{display:flex;gap:8px;margin-bottom:10px}
+input{flex:1;min-width:0;min-height:44px;border:1px solid #3d6a5b;border-radius:10px;background:var(--koyu);padding:8px 12px}
+input::placeholder{color:#8fa79c}
+#sonuc{display:grid;gap:6px;margin-bottom:10px}
+#sonuc button{text-align:left;font-weight:400}
+.not{font-size:14px;color:var(--soluk);margin:10px 0 0}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #24503f}
+nav button{background:none;border-radius:0;min-height:62px;padding:8px 2px 6px;color:var(--soluk);font-size:14px}
+svg.i{display:block;width:24px;height:24px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#hizli{position:absolute;left:10px;right:10px;bottom:calc(100% + 10px);display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#hizli button{min-height:60px;padding:6px 2px;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+#imza{background:var(--acc);color:#1a1a1a;text-align:center;font-size:14px;padding:6px 10px;border-radius:18px 18px 0 0}
+#filigran{position:fixed;left:12px;top:calc(30px + env(safe-area-inset-top));z-index:900;pointer-events:none;color:var(--acc);font:italic 700 24px/1.1 Georgia,"Times New Roman",serif;text-shadow:0 1px 4px #000,0 0 2px #000}
+#sonrakiUst{display:block;font-size:15px;font-weight:600}
+#nisan{position:fixed;left:50%;top:50%;width:44px;height:44px;margin:-44px 0 0 -22px;z-index:950;pointer-events:none;filter:drop-shadow(0 2px 3px #000)}
+#secim{position:fixed;left:0;right:0;bottom:0;z-index:1001;max-width:540px;margin:0 auto;background:var(--bg);border-radius:18px 18px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -4px 24px rgba(0,0,0,.45);text-align:center}
+#secim b{display:block;font-size:22px;color:var(--acc);font-variant-numeric:tabular-nums}
+#secim p{margin:2px 0 12px;font-size:15px;color:var(--soluk)}
+#yerler{display:grid;gap:6px;margin-top:10px}
+#yerler div{display:flex;gap:6px}
+#yerler div button:first-child{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sHakkinda{text-align:center}
+.ad{font:italic 700 clamp(38px,12vw,54px)/1.05 Georgia,"Times New Roman",serif;color:var(--acc);margin:6px 0 10px}
+.buyuk{font-size:18px;margin:0 0 14px}
+#acilis{position:fixed;inset:0;z-index:3000;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer;animation:kapan .4s 2s forwards}
+#acilis img{width:112px;height:112px;border-radius:24px;margin-bottom:22px}
+#acilis p{margin:0;font-size:20px}
+@keyframes kapan{to{opacity:0;visibility:hidden}}
+nav button[aria-selected=true]{color:var(--acc);box-shadow:inset 0 3px var(--acc)}
+#sPusula{text-align:center}
+#kadran{display:block;width:min(270px,68vw,40vh);margin:0 auto 6px}
+#kadran text{font:600 15px system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
+#kadran.tamam #zemin{fill:#2d6a50;stroke:#fff}
+#yazi{font-size:22px;font-weight:700;line-height:1.25;min-height:28px;margin-bottom:10px}
+#vakit{margin:0;padding:0;list-style:none}
+#vakit li{display:flex;justify-content:space-between;padding:8px 12px;border-radius:8px;font-variant-numeric:tabular-nums}
+#vakit li.sira{background:var(--acc);color:#1a1a1a;font-weight:700}
+#vSonraki{font-size:20px;font-weight:700;margin:0 0 8px}
+h2{font-size:17px;margin:16px 0 4px;color:var(--acc)}
+#gunes{margin:0}
+.kabe{width:22px;height:22px;background:#111;border:2px solid var(--acc);border-radius:3px;box-shadow:0 0 0 3px rgba(0,0,0,.5)}
+.ben{width:20px;height:20px;background:#2f8cff;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 6px rgba(47,140,255,.3)}
+.leaflet-top{top:env(safe-area-inset-top)}
+.leaflet-control-layers{font-size:15px;color:#222}
+.leaflet-container{font:inherit}
+</style>
+</head>
+<body>
+<div id="acilis"><img src="icon.svg" alt=""><div class="ad">İbrahim Taşcı</div><p>sunar: Kıble Bulucu</p></div>
+<div id="map"></div><div id="filigran" aria-hidden="true">İbrahim Taşcı</div>
+<svg id="nisan" viewBox="0 0 44 44" hidden aria-hidden="true"><path d="M22 44S38 28 38 17a16 16 0 0 0-32 0c0 11 16 27 16 27z" fill="#e8c15a" stroke="#1a1a1a" stroke-width="2"/><circle cx="22" cy="17" r="6" fill="#1a1a1a"/></svg>
+<div id="secim" hidden><b id="secAci"></b><p>Haritayı kaydırın, iğnenin ucunu istediğiniz noktaya getirin</p><div class="btns"><button id="secIptal">Vazgeç</button><button class="ana" id="secTamam">Buradan kıbleyi bul</button></div></div>
+<main id="panel">
+  <div id="hizli">
+    <button class="ana" id="bKonum"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Konumum</button>
+    <button id="bSec"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Nokta seç</button>
+    <button id="bTum"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="5" r="2"/><path d="M7 7l9 9M15 15h6v6h-6z"/></svg>Tüm çizgi</button>
+    <button id="bKabe"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 10h16"/></svg>Kâbe</button>
+  </div>
+  <div id="imza">Bu uygulama <b>İbrahim Taşcı</b> tarafından yapılmıştır</div>
+  <header id="ust"><div><h1 id="baslik">Kıble Bulucu</h1><span id="durum" role="status">Konum bekleniyor. Tarayıcı izin isterse “İzin ver”e dokunun.</span><span id="sonrakiUst"></span></div><button id="kapat" aria-expanded="true" aria-controls="icerik">Gizle</button></header>
+  <div id="icerik">
+    <section id="sHarita">
+      <form id="ara"><input id="q" type="search" aria-label="Şehir veya adres" placeholder="Şehir veya adres ara" autocomplete="off"><button>Ara</button></form>
+      <div id="sonuc" aria-live="polite"></div>
+      <form id="kaydet"><input id="yerAd" aria-label="Yer adı" maxlength="40" placeholder="Bu noktaya ad verin (ev, yazlık)" autocomplete="off"><button>Kaydet</button></form>
+      <div id="yerler"></div>
+      <p class="not">Başka bir yerin kıblesi için “Nokta seç”e ya da doğrudan haritaya dokunun.</p>
+    </section>
+    <section id="sPusula" hidden>
+      <svg id="kadran" viewBox="-122 -114 244 240" role="img" aria-label="Kıble pusulası">
+        <circle id="zemin" r="98" fill="#0a1e19" stroke="#e8c15a" stroke-width="3"/>
+        <g id="gul"><g id="cizgiler"></g>
+          <text y="-66" style="fill:#ff8d7a">K</text><text x="72" y="5">D</text><text y="77">G</text><text x="-72" y="5">B</text>
+          <g id="kIsaret" visibility="hidden"><path d="M0 0V-58" stroke="#e8c15a" stroke-width="5" stroke-linecap="round"/><rect x="-13" y="-88" width="26" height="28" rx="2" fill="#111" stroke="#e8c15a" stroke-width="2"/><path d="M-12-79H12" stroke="#e8c15a" stroke-width="3"/></g>
+        </g>
+        <path id="yay" d="M-108 0A108 108 0 0 0 108 0" fill="none"/><text style="fill:#e8c15a;letter-spacing:3px;dominant-baseline:hanging;font-size:14px"><textPath href="#yay" startOffset="50%">İBRAHİM TAŞCI</textPath></text><circle r="5" fill="#f4f1e8"/><path d="M-10-112H10L0-94Z" fill="#fff"/>
+      </svg>
+      <div id="yazi">Pusulayı başlatın</div>
+      <button class="ana" id="bPusula">Pusulayı başlat</button>
+      <p class="not" id="pNot">Telefonu yere paralel tutun; Kâbe işareti üstteki beyaz oka gelince kıbleye dönüksünüz.</p>
+      <p class="not">Pusula şaşarsa telefonu havada 8 çizerek ayarlayın. Metal, mıknatıslı kılıf ve araç içi pusulayı bozar.</p>
+    </section>
+    <section id="sVakit" hidden>
+      <p id="vSonraki">Önce konum gerekli</p>
+      <ul id="vakit"></ul>
+      <p class="not">Diyanet açılarıyla (18°/17°) hesaplanır, telefonun saat dilimine göre gösterilir. Resmî takvimden birkaç dakika sapabilir; imsak ve iftarda Diyanet takvimini esas alın.</p>
+      <h2>Güneşle kıble bulma</h2>
+      <p id="gunes">Önce konum gerekli</p>
+      <p class="not">Pusula gerekmez. Güneşe doğrudan bakmayın, dik duran bir cismin gölgesini kullanın.</p>
+    </section>
+    <section id="sHakkinda" hidden>
+      <p class="buyuk" style="margin:8px 0 0">Bu uygulama</p>
+      <div class="ad">İbrahim Taşcı</div>
+      <p class="buyuk">tarafından yapılmıştır.</p>
+      <p>Haritasıyla, pusulasıyla, vakitleriyle baştan sona bir <b>İbrahim Taşcı</b> uygulaması.</p>
+      <button class="ana" id="bPaylas">Uygulamayı paylaş</button>
+      <p class="not">Harita: Esri, OpenStreetMap, Leaflet. Manyetik sapma: WMM2025.</p>
+      <p class="not">© 2026 İbrahim Taşcı</p>
+    </section>
+  </div>
+  <nav role="tablist"><button role="tab" data-s="sHarita" aria-selected="true"><svg class="i" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>Harita</button><button role="tab" data-s="sPusula" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Pusula</button><button role="tab" data-s="sVakit" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Vakitler</button><button role="tab" data-s="sHakkinda" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg>Hakkında</button></nav>
+</main>
+
+<script src="hesap.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
