@@ -1,4 +1,4 @@
-# Türkiye'deki camileri OpenStreetMap verisinden (Geofabrik, ODbL) çıkarıp camiler/ klasörüne yazar.
+# Türkiye'deki camileri OpenStreetMap (Geofabrik, ODbL) ve Overture Maps verisinden çıkarıp camiler/ klasörüne yazar.
 # Yenilemek için: Actions > Camiler > Run workflow
 name: Camiler
 on:
@@ -26,6 +26,11 @@ jobs:
           osmium tags-filter $T/tr.pbf r/ISO3166-1=TR -o $T/s.pbf
           osmium export $T/s.pbf -f geojsonseq -x print_record_separator=false --geometry-types=polygon -o $T/s.jsonl
           osmium fileinfo -g header.option.osmosis_replication_timestamp $T/tr.pbf > $T/tarih.txt
+      - name: İkinci kaynağı al
+        run: |
+          pip install -q --break-system-packages overturemaps
+          overturemaps download --bbox=25.5,35.7,44.9,42.2 -f geojsonseq --type=place | grep -iE '"mosque"' > $RUNNER_TEMP/o.jsonl
+          wc -l $RUNNER_TEMP/o.jsonl; head -n 2 $RUNNER_TEMP/o.jsonl
       - name: Listeyi yaz
         run: |
           cat > $RUNNER_TEMP/yaz.py <<'PY'
@@ -58,13 +63,34 @@ jobs:
                           m=math.hypot((c[0]-d[0])*111195,(c[1]-d[1])*111195*math.cos(math.radians(c[0])))
                           if m<(40 if not c[3] else 120 if c[3]==d[3] else 8): ayni=True
               if not ayni: g[a,b].append(c); son.append(c)
+          # İkinci kaynak: yakındaki adsız camiye ad verir, listede olmayanı ekler
+          oz=lambda k:re.sub(r'[^a-zçğıöşü0-9]','',re.sub(r'cami\w*|mesci[dt]\w*','',k))
+          uzak=lambda c,d:math.hypot((c[0]-d[0])*111195,(c[1]-d[1])*111195*math.cos(math.radians(c[0])))
+          osm=len(son); son=[list(c) for c in son]; g=defaultdict(list); adlanan=0
+          for c in son: g[int(c[0]*200),int(c[1]*200)].append(c)
+          aday=[]
+          for x in oku('o.jsonl'):
+              p=x['properties']; ad=re.sub(r'\s+',' ',(p.get('names') or {}).get('primary') or '').strip()[:80]; k=kucuk(ad); q=shape(x['geometry'])
+              if not re.search(r'cami|mesci[dt]',k) or re.search(r'cemev|derne|halı|avize|kurs|market|temizlik|inşaat|mimarl|durağı|otopark|sokak|caddesi|müze',k): continue
+              if (p.get('confidence') or 0)<.6 or p.get('operating_status') in ('permanently_closed','temporarily_closed'): continue
+              if sinir and not any(s.contains(q) for s in sinir): continue
+              aday.append((p['confidence'],q.y,q.x,ad,k))
+          for _,la,lo,ad,k in sorted(aday,reverse=True):
+              c=[la,lo,ad,k]; a,b=int(la*200),int(lo*200)
+              yan=sorted((uzak(c,d),i,d) for i,d in enumerate(d for i in (-2,-1,0,1,2) for j in (-2,-1,0,1,2) for d in g[a+i,b+j]))
+              if any(m<800 and oz(k) and oz(k)==oz(d[3]) for m,_,d in yan): continue
+              if yan and yan[0][0]<120:
+                  if yan[0][0]<70 and not yan[0][2][2]: yan[0][2][2:4]=[ad,k]; adlanan+=1
+                  continue
+              g[a,b].append(c); son.append(c)
+          print('OSM',osm,'aday',len(aday),'adlanan',adlanan,'eklenen',len(son)-osm)
           if len(son)<10000: sys.exit('Beklenenden az cami: %d'%len(son))
           h=defaultdict(list)
           for la,lo,ad,_ in son: h['%d_%d'%(math.floor(la),math.floor(lo))].append([round(la*1e5),round(lo*1e5),ad])
           shutil.rmtree('camiler',ignore_errors=True); os.makedirs('camiler')
           yaz=lambda f,v:open('camiler/'+f+'.json','w',encoding='utf8').write(json.dumps(v,ensure_ascii=False,separators=(',',':')))
           for k,v in h.items(): yaz(k,sorted(v))
-          yaz('ozet',{'tarih':open(T+'/tarih.txt').read().strip()[:10],'toplam':len(son),'adsiz':sum(not c[2] for c in son),'sinir':bool(sinir),'hucre':{k:len(h[k]) for k in sorted(h)}})
+          yaz('ozet',{'tarih':open(T+'/tarih.txt').read().strip()[:10],'toplam':len(son),'adsiz':sum(not c[2] for c in son),'sinir':bool(sinir),'osm':osm,'adlanan':adlanan,'hucre':{k:len(h[k]) for k in sorted(h)}})
           print(len(l),'kayıt,',len(son),'cami,',len(h),'dosya')
           PY
           python3 $RUNNER_TEMP/yaz.py $RUNNER_TEMP
