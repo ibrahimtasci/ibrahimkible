@@ -17,7 +17,7 @@ function camiKur({$,map,konum,sec}){
   async function bul(){
     const k=konum(); if(!k){ $('camiDurum').textContent='Önce konum gerekli. Harita sekmesinde konum izni verin ya da nokta seçin.'; return; }
     const no=++sira; merkez=k; liste=[]; $('camiListe').textContent=''; katman?.clearLayers();
-    $('camiGoogle').href='https://www.google.com/maps/search/cami/@'+k[0].toFixed(5)+','+k[1].toFixed(5)+',15z';
+    $('camiGoogle').href='https://www.google.com/maps/search/cami/@'+k[0].toFixed(5)+','+k[1].toFixed(5)+',15z'; $('camiMuftu').href='https://www.google.com/maps/search/'+encodeURIComponent('müftülük')+'/@'+k[0].toFixed(5)+','+k[1].toFixed(5)+',13z';
     $('camiDurum').textContent='Camiler aranıyor…';
     try{
       let s=await sor(2000,k); if(s.length<5&&no===sira) s=await sor(10000,k);
